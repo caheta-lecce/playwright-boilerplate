@@ -6,5 +6,6 @@ node_modules/
 test-results/
 playwright-report/
 coverage/
+reports/
 .scannerwork/
 .worktrees/
