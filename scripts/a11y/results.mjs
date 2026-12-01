@@ -93,7 +93,7 @@ export function compareFindings(a, b) {
 
 /**
  * One finding per node per scan: { ruleId, impact, label, page, browser, target, html, help,
- * helpUrl }. Identical findings (same rule, label, target, browser) from several specs or retries
+ * helpUrl, tags }. Identical findings (same rule, label, target, browser) from several specs or retries
  * collapse into one.
  */
 export function toFindings(scans) {
@@ -111,6 +111,7 @@ export function toFindings(scans) {
           html: node.html,
           help: violation.help,
           helpUrl: violation.helpUrl,
+          tags: violation.tags ?? [],
         };
         byKey.set(findingKey(finding), finding);
       }

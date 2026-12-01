@@ -1,5 +1,6 @@
 import { test as base, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { AXE_DEFAULT_TAGS, AXE_DISABLED_RULES } from '@lib/a11y/axe-config';
 import type { ScanAxe } from '@lib/a11y/findings';
 import {
   currentRunId,
@@ -17,12 +18,9 @@ export const test = base.extend<A11yFixtures>({
     // What-if runs only: drops these rule ids from the saved scan and the assertion (see README).
     const simulatedFixed = parseSimulatedFixed(process.env['A11Y_SIMULATE_FIXED']);
     await use(async (label, options = {}) => {
-      const builder = new AxeBuilder({ page }).withTags([
-        'wcag2a',
-        'wcag2aa',
-        'wcag21a',
-        'wcag21aa',
-      ]);
+      const builder = new AxeBuilder({ page })
+        .withTags([...AXE_DEFAULT_TAGS])
+        .disableRules([...AXE_DISABLED_RULES]);
       for (const selector of [options.include ?? []].flat()) builder.include(selector);
       for (const selector of [options.exclude ?? []].flat()) builder.exclude(selector);
       const results = await builder.analyze();

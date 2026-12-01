@@ -26,6 +26,11 @@ external account, database or server.
   aggregate mode (every state is scanned, then one step fails the test naming all violating states): no auth setup, `npm run test:a11y:sauce` (expected to fail on the live store) then `npm run a11y:report:xlsx`; the reports work on a failing run.
   `a11y:compare:report` compares two runs (see [Baseline and compare](#baseline-and-compare-a11y)).
   The Excel script is TypeScript run by Node's native type stripping (Node 22.18+).
+  The reports count **unique issues** (a rule on an element counts once, however many states, browsers
+  or retries show it; each gets a stable `A11Y-<hash>` id in `issues.csv`) and label every rule with
+  its WCAG success criteria (`lib/a11y/finding-identity.ts`, `lib/a11y/wcag.ts`). `summary.md` also
+  states how many of the 50 WCAG 2.1 A/AA criteria axe can check at all, so the rest are known to need
+  a manual audit (`lib/a11y/wcag-coverage.ts`; the scanned tags live in `lib/a11y/axe-config.ts`).
 - **Cross-browser**: Chromium, Firefox and WebKit by default.
 - **Quality tooling**: ESLint, Prettier, strict TypeScript, and a Husky pre-commit hook with
   lint-staged.

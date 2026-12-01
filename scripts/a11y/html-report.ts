@@ -2,7 +2,9 @@
 // optional "Baseline comparison" section. Same look as the tst-e2e report; styles are in one
 // <style> block (not inline) so the colour pairs are easy to audit. Every text/background pair
 // below is >= 4.5:1: dark "ink" text on a pale tint, never white on a vivid accent.
+import { uniqueA11yFindingCount } from '../../lib/a11y/finding-identity.ts';
 import type { A11yScanFile, A11yViolationResult } from '@lib/a11y/results';
+import { wcagCriteriaOfTags, wcagLabel, wcagUnderstandingUrl } from '../../lib/a11y/wcag.ts';
 import { rowsOf, simulatedFixedOf, STATUS_ORDER } from './compare-report.ts';
 import type { Comparison, ComparisonRow, ComparisonStatus } from './compare-report.ts';
 import { testName } from './excel.ts';
@@ -66,17 +68,26 @@ function badge(impact: string): string {
   return `<span class="badge ${known}">${escapeHtml(impact || 'unknown')}</span>`;
 }
 
+/** WCAG criteria of a rule as links to the W3C "Understanding" pages. */
+function wcagCell(tags: string[]): string {
+  const criteria = wcagCriteriaOfTags(tags);
+  return criteria
+    .map((c) => `<a href="${escapeHtml(wcagUnderstandingUrl(c))}">${escapeHtml(wcagLabel(c))}</a>`)
+    .join('<br>');
+}
+
 function violationTable(scan: A11yScanFile): string {
   if (scan.violations.length === 0) return '<p>No violations.</p>';
   const row = (v: A11yViolationResult): string => `<tr>
       <td>${badge(v.impact ?? '')}</td>
       <td><a href="${escapeHtml(v.helpUrl)}">${escapeHtml(v.id)}</a></td>
       <td>${escapeHtml(v.description ?? v.help)}</td>
+      <td>${wcagCell(v.tags)}</td>
       <td>${v.nodes.map((node) => `<code>${escapeHtml(node.target.join(' '))}</code>`).join('<br>')}</td>
     </tr>`;
   return `<div class="scroll"><table>
     <caption>Violations in ${escapeHtml(scan.label)}</caption>
-    <thead><tr><th scope="col">Impact</th><th scope="col">Rule</th><th scope="col">Description</th><th scope="col">Affected elements</th></tr></thead>
+    <thead><tr><th scope="col">Impact</th><th scope="col">Rule</th><th scope="col">Description</th><th scope="col">WCAG</th><th scope="col">Affected elements</th></tr></thead>
     <tbody>${scan.violations.map(row).join('')}</tbody></table></div>`;
 }
 
@@ -202,6 +213,7 @@ export function buildA11yHtmlReport(input: {
   <section aria-labelledby="summary-title">
     <h2 id="summary-title">Summary</h2>
     <ul class="cards">
+      <li class="card"><span class="count neutral">${uniqueA11yFindingCount(scans)}</span><span class="name">unique issues</span></li>
       ${impactCards}
       <li class="card"><span class="count neutral">${sum((scan) => scan.incomplete)}</span><span class="name">incomplete</span></li>
       <li class="card"><span class="count passes">${sum((scan) => scan.passes)}</span><span class="name">passes</span></li>

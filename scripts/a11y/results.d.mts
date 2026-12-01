@@ -19,6 +19,8 @@ export interface A11yFinding {
   html: string;
   help: string;
   helpUrl: string;
+  /** axe tags of the rule (wcag2aa, wcag143, ...). */
+  tags: string[];
 }
 
 export function toFindings(scans: A11yScanFile[]): A11yFinding[];

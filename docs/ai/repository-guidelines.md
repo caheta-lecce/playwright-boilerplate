@@ -83,7 +83,9 @@ space) so they cannot make a test flaky.
 
 - `lib/fixtures/`: shared fixture modules composed with `mergeTests()`.
 - `lib/auth/`: storage-state paths and setup helpers.
-- `lib/a11y/`: on-disk axe result shape and writer.
+- `lib/a11y/`: on-disk axe result shape and writer, the scanned axe tags (`axe-config.ts`), the
+  stable issue identity (`finding-identity.ts`) and the WCAG mapping and coverage (`wcag.ts`,
+  `wcag-coverage.ts`).
 - `lib/api/`: HTTP constants.
 - `lib/reporting/`: failure classifications (`FAILURE_REASONS`) and their types.
 - `src/config/schemas/`: Zod-validated environment and user configuration.
@@ -138,7 +140,10 @@ scan owns its file, so parallel workers and the three browsers never overwrite e
 Because labels name the files and identify a violation across runs, keep them stable.
 
 - `npm run a11y:report [-- <run|latest|folder>]` writes `summary.md` and `issues.csv` (Excel-ready)
-  into the run folder, grouped by rule, impact, page/state and browser, de-duplicated.
+  into the run folder, grouped by rule, impact, page/state and browser, de-duplicated. Reports count
+  unique issues (rule + normalized element, id `A11Y-<hash>`), group them by WCAG criterion and state
+  the axe coverage of the 50 WCAG 2.1 A/AA criteria. Scripts that run under plain Node import
+  `lib/a11y/` files by relative `.ts` path, never through `@lib/...` (Node ignores tsconfig paths).
 - `npm run a11y:compare -- <base> <head>` (defaults `previous` and `latest`) lists new, fixed and
   unchanged violations by rule, state, browser and target; it exits 1 on new violations unless
   `--no-fail`, and `--out <file>` also saves the Markdown. Logic lives in `scripts/a11y/` with tests in
