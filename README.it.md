@@ -22,7 +22,12 @@ account esterni, database o server.
 - **Controlli di accessibilità**: la fixture `scanAxe()` esegue
   [axe-core](https://github.com/dequelabs/axe-core) secondo WCAG 2.1 A/AA, salva i risultati in
   `reports/a11y/` (con `a11y:report` e `a11y:compare`) e allega i risultati
-  completi al report.
+  completi al report. I report contano le **issue uniche** (una regola su un elemento vale una sola
+  volta, in qualsiasi stato, browser o retry; ogni issue ha un id stabile `A11Y-<hash>` in
+  `issues.csv`) ed etichettano ogni regola con i criteri di successo WCAG
+  (`lib/a11y/finding-identity.ts`, `lib/a11y/wcag.ts`). `summary.md` indica anche quanti dei 50
+  criteri WCAG 2.1 A/AA axe può verificare, così gli altri risultano da controllare a mano
+  (`lib/a11y/wcag-coverage.ts`; i tag scansionati sono in `lib/a11y/axe-config.ts`).
 - **Scansione passiva ZAP**: i journey in `src/tests/security/zap/` passano da un proxy OWASP ZAP
   con una baseline di regole fissata; vedi [docs/zap/zap-proxy-scan.md](docs/zap/zap-proxy-scan.md)
   (in inglese).

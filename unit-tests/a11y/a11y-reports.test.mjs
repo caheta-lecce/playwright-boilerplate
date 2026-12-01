@@ -152,3 +152,18 @@ test('loadRun and resolveRun read the on-disk layout', async () => {
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test('the markdown counts unique issues once and groups them by WCAG criterion', () => {
+  const rule = { ...violation('color-contrast', ['.a']), tags: ['wcag2aa', 'wcag143'] };
+  const findings = toFindings([
+    scan({ label: 'home', violations: [rule] }),
+    scan({ label: 'home-open', violations: [rule] }),
+  ]);
+  const markdown = buildMarkdown({ runId: 'r', scanCount: 2, findings });
+  // Same rule on the same element in two states: two findings, one unique issue.
+  assert.match(markdown, /Findings: 2\. Unique issues: 1\./);
+  assert.match(markdown, /\| 1\.4\.3 Contrast \(Minimum\) \| 1 \|/);
+  assert.match(markdown, /WCAG: 1\.4\.3 Contrast \(Minimum\)/);
+  assert.match(markdown, /## WCAG 2\.1 A\/AA coverage/);
+  assert.match(buildCsv({ findings }), /A11Y-[0-9a-f]{8}/);
+});
