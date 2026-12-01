@@ -30,6 +30,17 @@ test.describe('sign-in validation', () => {
       const displayName = buildDisplayName();
       await examplePage.do.open();
       await examplePage.do.signIn(displayName);
+      await expect(examplePage.on.welcome).toHaveText();
+    }
+  );
+
+  test(
+    'signs in with a generated display name',
+    { tag: '@regression' },
+    async ({ examplePage }) => {
+      const displayName = buildDisplayName();
+      await examplePage.do.open();
+      await examplePage.do.signIn(displayName);
       await expect(examplePage.on.welcome).toHaveText(`Welcome, ${displayName}`);
     }
   );
